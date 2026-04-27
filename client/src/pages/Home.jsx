@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   Box,
@@ -15,9 +15,6 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import API from "../api/axios";
 
 const slides = [
@@ -49,6 +46,7 @@ const features = [
 
 export default function Home() {
   const [doctors, setDoctors] = useState([]);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
     API.get("/doctors")
@@ -56,69 +54,79 @@ export default function Home() {
       .catch(() => {});
   }, []);
 
-  const sliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 600,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 4000,
-    arrows: false,
-  };
+  const nextSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(nextSlide, 4000);
+    return () => clearInterval(timer);
+  }, [nextSlide]);
+
+  const slide = slides[currentSlide];
 
   return (
     <Box>
       {/* Hero Slider */}
-      <Box sx={{ overflow: "hidden" }}>
-        <Slider {...sliderSettings}>
-          {slides.map((slide, i) => (
-            <Box key={i}>
+      <Box
+        sx={{
+          background: `linear-gradient(135deg, ${slide.color} 0%, ${slide.color}CC 100%)`,
+          py: { xs: 8, md: 12 },
+          px: 3,
+          textAlign: "center",
+          color: "#fff",
+          minHeight: 400,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "background 0.6s ease-in-out",
+        }}
+      >
+        <Box>
+          <Typography variant="h2" sx={{ fontWeight: 700, mb: 2, fontSize: { xs: "2rem", md: "3.5rem" } }}>
+            {slide.title}
+          </Typography>
+          <Typography variant="h6" sx={{ mb: 4, opacity: 0.9, maxWidth: 600, mx: "auto" }}>
+            {slide.subtitle}
+          </Typography>
+          <Box sx={{ display: "flex", gap: 2, justifyContent: "center", flexWrap: "wrap" }}>
+            <Button
+              component={Link}
+              to="/appointment"
+              variant="contained"
+              size="large"
+              sx={{ bgcolor: "#fff", color: slide.color, "&:hover": { bgcolor: "#f5f5f5" } }}
+            >
+              Book Appointment
+            </Button>
+            <Button
+              component={Link}
+              to="/about"
+              variant="outlined"
+              size="large"
+              sx={{ borderColor: "#fff", color: "#fff", "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.1)" } }}
+            >
+              Learn More
+            </Button>
+          </Box>
+          {/* Slide indicators */}
+          <Box sx={{ display: "flex", gap: 1, justifyContent: "center", mt: 4 }}>
+            {slides.map((_, i) => (
               <Box
+                key={i}
+                onClick={() => setCurrentSlide(i)}
                 sx={{
-                  background: `linear-gradient(135deg, ${slide.color} 0%, ${slide.color}CC 100%)`,
-                  py: { xs: 8, md: 12 },
-                  px: 3,
-                  textAlign: "center",
-                  color: "#fff",
-                  minHeight: 400,
-                  display: "flex !important",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  width: 12,
+                  height: 12,
+                  borderRadius: "50%",
+                  bgcolor: i === currentSlide ? "#fff" : "rgba(255,255,255,0.4)",
+                  cursor: "pointer",
+                  transition: "background 0.3s",
                 }}
-              >
-                <Box>
-                  <Typography variant="h2" sx={{ fontWeight: 700, mb: 2, fontSize: { xs: "2rem", md: "3.5rem" } }}>
-                    {slide.title}
-                  </Typography>
-                  <Typography variant="h6" sx={{ mb: 4, opacity: 0.9, maxWidth: 600, mx: "auto" }}>
-                    {slide.subtitle}
-                  </Typography>
-                  <Box sx={{ display: "flex", gap: 2, justifyContent: "center", flexWrap: "wrap" }}>
-                    <Button
-                      component={Link}
-                      to="/appointment"
-                      variant="contained"
-                      size="large"
-                      sx={{ bgcolor: "#fff", color: slide.color, "&:hover": { bgcolor: "#f5f5f5" } }}
-                    >
-                      Book Appointment
-                    </Button>
-                    <Button
-                      component={Link}
-                      to="/about"
-                      variant="outlined"
-                      size="large"
-                      sx={{ borderColor: "#fff", color: "#fff", "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.1)" } }}
-                    >
-                      Learn More
-                    </Button>
-                  </Box>
-                </Box>
-              </Box>
-            </Box>
-          ))}
-        </Slider>
+              />
+            ))}
+          </Box>
+        </Box>
       </Box>
 
       {/* Features */}

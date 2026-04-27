@@ -12,17 +12,4 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Slick slider overrides */
-.slick-dots li button:before {
-  font-size: 12px !important;
-  color: #fff !important;
-  opacity: 0.5 !important;
-}
 
-.slick-dots li.slick-active button:before {
-  opacity: 1 !important;
-}
-
-.slick-dots {
-  bottom: 20px !important;
-}
